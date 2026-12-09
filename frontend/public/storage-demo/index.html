@@ -3,30 +3,67 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Storage demo · ShardVault</title>
+  <meta name="theme-color" content="#121316">
+  <title>Storage workspace · ShardVault</title>
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./storage.js"></script>
 </head>
 <body>
-  <header><a href="../">ShardVault</a></header>
+  <header>
+    <div class="nav">
+      <a href="../"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span> ShardVault</a>
+      <span class="local"><span aria-hidden="true"></span> Local browser storage</span>
+    </div>
+  </header>
   <main>
-    <h1>File storage demo</h1>
-    <p>Split a file into 1 MiB chunks, store them in this browser, and download the reassembled file.</p>
-    <form class="panel">
-      <label for="file">Choose a file</label>
-      <input id="file" type="file" required>
-      <button id="upload" disabled>Store file</button>
-      <progress hidden aria-label="Chunk storage progress"></progress>
-      <p id="status" role="status"></p>
-      <p id="error" role="alert"></p>
-    </form>
-    <section class="panel" aria-labelledby="routing">
-      <h2 id="routing">Telegram routing preview</h2>
-      <p>Channel assignments are simulated. File chunks are saved in this browser.</p>
-      <ul id="channels"></ul>
+    <section class="hero" aria-labelledby="title">
+      <div class="hero-copy">
+        <h1 id="title">File storage<br><em>workspace</em></h1>
+        <p>Split files into 1 MiB chunks and watch them move through a simulated Telegram routing pipeline.</p>
+        <button id="sample" type="button" disabled><span aria-hidden="true">▶</span> Run sample upload</button>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbital orbital-outer"></div>
+        <div class="orbital orbital-inner"></div>
+        <div class="core"><i></i><i></i><i></i></div>
+        <div class="satellite sat-one"></div>
+        <div class="satellite sat-two"></div>
+        <div class="satellite sat-three"></div>
+      </div>
     </section>
-    <section class="panel" aria-labelledby="stored">
-      <h2 id="stored">Stored files</h2>
+    <div class="workspace">
+      <form class="panel upload-panel">
+        <div class="section-title"><h2>Add files</h2></div>
+        <div id="drop-zone">
+          <div class="upload-icon" aria-hidden="true">↑</div>
+          <strong>Drag and drop files here</strong>
+          <p>Choose one or more files from your device.</p>
+          <input id="file" type="file" multiple hidden>
+          <button id="browse" type="button" class="secondary" disabled>Browse files</button>
+        </div>
+        <ul id="queue" aria-label="Selected files"></ul>
+        <div class="actions">
+          <button id="upload" disabled>Store files</button>
+          <button id="clear" type="button" class="secondary" hidden>Clear selection</button>
+        </div>
+        <progress hidden aria-label="Chunk storage progress"></progress>
+        <p id="status" role="status"></p>
+        <p id="error" role="alert"></p>
+      </form>
+      <section class="panel route-panel" aria-labelledby="routing">
+        <div class="section-title"><h2 id="routing">Telegram routing</h2><span class="tag">Simulated</span></div>
+        <p>Preview channel assignments for chunks saved to this browser.</p>
+        <div class="route-map" id="route-map">
+          <div class="router"><span aria-hidden="true">◇</span> File chunks</div>
+          <ul id="channels" aria-label="Channel assignments"></ul>
+        </div>
+      </section>
+    </div>
+    <section class="panel library" aria-labelledby="stored">
+      <div class="section-title library-heading">
+        <div class="library-title"><h2 id="stored">Stored files</h2><span id="file-count" class="tag"></span></div>
+        <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" aria-label="Search stored files" placeholder="Search files"></label>
+      </div>
       <p id="empty">Loading files…</p>
       <ul id="files"></ul>
     </section>
