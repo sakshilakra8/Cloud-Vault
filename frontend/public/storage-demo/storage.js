@@ -8,6 +8,17 @@ const error = document.querySelector('#error')
 const channels = document.querySelector('#channels')
 const files = document.querySelector('#files')
 const empty = document.querySelector('#empty')
+const dropZone = document.querySelector('#drop-zone')
+const browse = document.querySelector('#browse')
+const clear = document.querySelector('#clear')
+const queue = document.querySelector('#queue')
+const fileCount = document.querySelector('#file-count')
+
+const chunkCount = file => Math.max(1, Math.ceil(file.size / chunkSize))
+const sizeLabel = bytes => bytes >= chunkSize
+  ? `${(bytes / chunkSize).toLocaleString(undefined, { maximumFractionDigits: 1 })} MiB`
+  : `${bytes.toLocaleString()} bytes`
+const chunksLabel = count => `${count} ${count === 1 ? 'chunk' : 'chunks'}`
 
 function openStorage() {
   return new Promise((resolve, reject) => {
@@ -33,7 +44,7 @@ function storeFile(db, file, onProgress) {
     name: file.name,
     type: file.type,
     size: file.size,
-    count: Math.max(1, Math.ceil(file.size / chunkSize)),
+    count: chunkCount(file),
   }
   return new Promise((resolve, reject) => {
     const transaction = db.transaction(['files', 'chunks'], 'readwrite')
@@ -62,7 +73,11 @@ function showRouting(count) {
   for (let channel = 0; channel < 3; channel++) {
     const assigned = Math.floor((count + 2 - channel) / 3)
     const row = document.createElement('li')
-    row.textContent = `Telegram channel ${channel + 1} · ${assigned} ${assigned === 1 ? 'chunk' : 'chunks'}`
+    const name = document.createElement('span')
+    name.textContent = `Channel ${channel + 1}`
+    const total = document.createElement('small')
+    total.textContent = chunksLabel(assigned)
+    row.append(name, total)
     channels.append(row)
   }
 }
@@ -90,6 +105,7 @@ function showError(failure) {
 async function showFiles(db) {
   const entries = await read(db.transaction('files').objectStore('files').getAll())
   files.replaceChildren()
+  fileCount.textContent = `${entries.length} ${entries.length === 1 ? 'file' : 'files'}`
   empty.textContent = entries.length ? '' : 'No stored files yet.'
   for (const entry of entries.reverse()) {
     const row = document.createElement('li')
@@ -97,10 +113,12 @@ async function showFiles(db) {
     const name = document.createElement('span')
     name.textContent = entry.name
     const size = document.createElement('small')
-    size.textContent = `${entry.size.toLocaleString()} bytes · ${entry.count} ${entry.count === 1 ? 'chunk' : 'chunks'}`
+    size.textContent = `${sizeLabel(entry.size)} · ${chunksLabel(entry.count)}`
     details.append(name, size)
     const download = document.createElement('button')
     download.textContent = 'Download'
+    download.className = 'secondary'
+    download.setAttribute('aria-label', `Download ${entry.name}`)
     download.addEventListener('click', async () => {
       error.textContent = ''
       download.disabled = true
@@ -120,36 +138,120 @@ async function showFiles(db) {
 async function start() {
   const db = await openStorage()
   await showFiles(db)
-  upload.disabled = false
+  let selected = []
+  let saving = false
+
+  function showQueue() {
+    queue.replaceChildren()
+    for (const [index, file] of selected.entries()) {
+      const row = document.createElement('li')
+      const details = document.createElement('div')
+      const name = document.createElement('span')
+      name.textContent = file.name
+      const size = document.createElement('small')
+      size.textContent = `${sizeLabel(file.size)} · ${chunksLabel(chunkCount(file))}`
+      details.append(name, size)
+      const remove = document.createElement('button')
+      remove.type = 'button'
+      remove.className = 'secondary'
+      remove.textContent = 'Remove'
+      remove.setAttribute('aria-label', `Remove ${file.name} from selection`)
+      remove.disabled = saving
+      remove.addEventListener('click', () => {
+        selected.splice(index, 1)
+        showQueue()
+        const next = queue.querySelectorAll('button')[index] || queue.lastElementChild?.querySelector('button') || browse
+        next.focus()
+      })
+      row.append(details, remove)
+      queue.append(row)
+    }
+    browse.disabled = saving
+    clear.hidden = selected.length === 0
+    clear.disabled = saving
+    upload.disabled = saving || selected.length === 0
+    upload.textContent = saving ? 'Storing…' : selected.length === 1 ? 'Store file' : 'Store files'
+  }
+
+  function addFiles(incoming) {
+    if (saving || !incoming.length) return
+    selected.push(...incoming)
+    error.textContent = ''
+    status.textContent = ''
+    progress.hidden = true
+    showQueue()
+  }
+
+  browse.addEventListener('click', () => input.click())
+  input.addEventListener('change', () => {
+    addFiles(input.files)
+    input.value = ''
+  })
+  clear.addEventListener('click', () => {
+    selected = []
+    showQueue()
+    browse.focus()
+  })
+
+  window.addEventListener('dragover', event => {
+    if (!event.dataTransfer.types.includes('Files')) return
+    event.preventDefault()
+    const overZone = !saving && dropZone.contains(event.target)
+    event.dataTransfer.dropEffect = overZone ? 'copy' : 'none'
+    dropZone.classList.toggle('dragging', overZone)
+  })
+  dropZone.addEventListener('dragleave', event => {
+    if (!dropZone.contains(event.relatedTarget)) dropZone.classList.remove('dragging')
+  })
+  window.addEventListener('drop', event => {
+    if (!event.dataTransfer.types.includes('Files')) return
+    event.preventDefault()
+    dropZone.classList.remove('dragging')
+    if (dropZone.contains(event.target)) addFiles(event.dataTransfer.files)
+  })
+
+  showQueue()
+  showRouting(0)
   form.addEventListener('submit', async event => {
     event.preventDefault()
-    const file = input.files[0]
-    if (!file || upload.disabled) return
-    upload.disabled = true
-    input.disabled = true
+    if (saving || !selected.length) return
+    saving = true
+    showQueue()
     error.textContent = ''
-    progress.hidden = false
+    progress.max = selected.reduce((total, file) => total + chunkCount(file), 0)
     progress.value = 0
-    status.textContent = 'Splitting file into chunks…'
+    progress.hidden = false
+    status.textContent = 'Splitting files into chunks…'
     showRouting(0)
+    let savedFiles = 0
+    let savedChunks = 0
     try {
-      const entry = await storeFile(db, file, (saved, total) => {
-        progress.max = total
-        progress.value = saved
-        status.textContent = `Writing chunks · ${saved} of ${total}`
-        showRouting(saved)
-      })
-      status.textContent = `${entry.name} saved locally in ${entry.count} ${entry.count === 1 ? 'chunk' : 'chunks'}.`
-      form.reset()
-      await showFiles(db)
+      while (selected.length) {
+        const entry = await storeFile(db, selected[0], written => {
+          const current = savedChunks + written
+          progress.value = current
+          status.textContent = `Writing chunks · ${current} of ${progress.max}`
+          showRouting(current)
+        })
+        savedChunks += entry.count
+        savedFiles++
+        selected.shift()
+      }
     } catch (failure) {
-      status.textContent = ''
-      progress.hidden = true
-      showRouting(0)
       showError(failure)
     } finally {
-      input.disabled = false
-      upload.disabled = false
+      progress.value = savedChunks
+      showRouting(savedChunks)
+      status.textContent = savedFiles
+        ? `${savedFiles} ${savedFiles === 1 ? 'file' : 'files'} saved locally in ${chunksLabel(savedChunks)}.`
+        : ''
+      try {
+        await showFiles(db)
+      } catch (failure) {
+        showError(failure)
+      }
+      saving = false
+      showQueue()
     }
   })
 }
