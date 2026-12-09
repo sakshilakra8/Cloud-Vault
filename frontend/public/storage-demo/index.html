@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#121316">
   <title>Storage workspace · ShardVault</title>
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./storage.js"></script>
@@ -10,22 +11,33 @@
 <body>
   <header>
     <div class="nav">
-      <a href="../"><span class="brand-icon" aria-hidden="true">◆</span> ShardVault</a>
-      <span class="local"><span aria-hidden="true"></span> Browser storage</span>
+      <a href="../"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span> ShardVault</a>
+      <span class="local"><span aria-hidden="true"></span> Local browser storage</span>
     </div>
   </header>
   <main>
-    <div class="intro">
-      <h1>File storage workspace</h1>
-      <p>Split files into 1 MiB chunks, preview their channel assignments, and download them again from this browser.</p>
-    </div>
+    <section class="hero" aria-labelledby="title">
+      <div class="hero-copy">
+        <h1 id="title">File storage<br><em>workspace</em></h1>
+        <p>Split files into 1 MiB chunks and watch them move through a simulated Telegram routing pipeline.</p>
+        <button id="sample" type="button" disabled><span aria-hidden="true">▶</span> Run sample upload</button>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbital orbital-outer"></div>
+        <div class="orbital orbital-inner"></div>
+        <div class="core"><i></i><i></i><i></i></div>
+        <div class="satellite sat-one"></div>
+        <div class="satellite sat-two"></div>
+        <div class="satellite sat-three"></div>
+      </div>
+    </section>
     <div class="workspace">
-      <form class="panel">
-        <h2>Add files</h2>
+      <form class="panel upload-panel">
+        <div class="section-title"><h2>Add files</h2></div>
         <div id="drop-zone">
           <div class="upload-icon" aria-hidden="true">↑</div>
           <strong>Drag and drop files here</strong>
-          <p>or select files from your device</p>
+          <p>Choose one or more files from your device.</p>
           <input id="file" type="file" multiple hidden>
           <button id="browse" type="button" class="secondary" disabled>Browse files</button>
         </div>
@@ -39,13 +51,19 @@
         <p id="error" role="alert"></p>
       </form>
       <section class="panel route-panel" aria-labelledby="routing">
-        <h2 id="routing">Telegram routing preview</h2>
-        <p>Channel assignments are simulated. File chunks stay in this browser.</p>
-        <ul id="channels"></ul>
+        <div class="section-title"><h2 id="routing">Telegram routing</h2><span class="tag">Simulated</span></div>
+        <p>Preview channel assignments for chunks saved to this browser.</p>
+        <div class="route-map" id="route-map">
+          <div class="router"><span aria-hidden="true">◇</span> File chunks</div>
+          <ul id="channels" aria-label="Channel assignments"></ul>
+        </div>
       </section>
     </div>
     <section class="panel library" aria-labelledby="stored">
-      <div class="section-title"><h2 id="stored">Stored files</h2><span id="file-count"></span></div>
+      <div class="section-title library-heading">
+        <div class="library-title"><h2 id="stored">Stored files</h2><span id="file-count" class="tag"></span></div>
+        <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" aria-label="Search stored files" placeholder="Search files"></label>
+      </div>
       <p id="empty">Loading files…</p>
       <ul id="files"></ul>
     </section>
