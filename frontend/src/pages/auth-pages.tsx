@@ -55,6 +55,7 @@ export function LoginPage() {
       <Button type="submit" className="h-11 w-full" disabled={submitting}>{submitting ? 'Signing in…' : 'Sign in'}</Button>
     </form>
     <p className="mt-7 text-center text-sm text-muted-foreground">New to ShardVault? <Link className="font-semibold text-primary hover:underline" to="/register">Create an account</Link></p>
+    <p className="mt-4 text-center text-sm"><a className="font-semibold text-primary hover:underline" href={`${import.meta.env.BASE_URL}storage-demo/index.html`}>Try the file storage demo</a></p>
     <p className="mt-10 flex items-center justify-center gap-2 text-xs text-muted-foreground"><ShieldCheck size={15} /> Your credentials are protected with Argon2id.</p>
   </AuthFrame>
 }
