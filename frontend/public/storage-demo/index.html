@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Storage demo · ShardVault</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./storage.js"></script>
+</head>
+<body>
+  <header><a href="../">ShardVault</a></header>
+  <main>
+    <h1>File storage demo</h1>
+    <p>Split a file into 1 MiB chunks, store them in this browser, and download the reassembled file.</p>
+    <form class="panel">
+      <label for="file">Choose a file</label>
+      <input id="file" type="file" required>
+      <button id="upload" disabled>Store file</button>
+      <progress hidden aria-label="Chunk storage progress"></progress>
+      <p id="status" role="status"></p>
+      <p id="error" role="alert"></p>
+    </form>
+    <section class="panel" aria-labelledby="routing">
+      <h2 id="routing">Telegram routing preview</h2>
+      <p>Channel assignments are simulated. File chunks are saved in this browser.</p>
+      <ul id="channels"></ul>
+    </section>
+    <section class="panel" aria-labelledby="stored">
+      <h2 id="stored">Stored files</h2>
+      <p id="empty">Loading files…</p>
+      <ul id="files"></ul>
+    </section>
+  </main>
+</body>
+</html>

@@ -29,6 +29,12 @@ flowchart LR
 
 See [docs/security-review.md](docs/security-review.md), [docs/providers.md](docs/providers.md), and [docs/routing.md](docs/routing.md).
 
+## File storage demo
+
+Run `python3 -m http.server 4173 --bind 127.0.0.1 --directory frontend/public` from the repository root and open `http://127.0.0.1:4173/storage-demo/`. The existing frontend sign-in page also links to the demo. To publish just the demo, serve `frontend/public` with any static host and open `/storage-demo/`.
+
+Choose a file larger than 2 MiB to see chunks assigned across all three simulated Telegram channels. The demo stores 1 MiB chunks in browser IndexedDB and reassembles them for download. Files persist after reload on the same browser and origin. No account or backend is required.
+
 ## Local development
 
 Requirements: Java 21 and Docker. Maven Wrapper downloads Maven and dependencies on first use.
